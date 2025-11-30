@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dimensionamiento de Tuberías para R404A</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #020617;
+      --bg-card: #020617;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.15);
+      --text-main: #f9fafb;
+      --text-soft: #9ca3af;
+      --border: #1f2937;
+      --danger: #fb7185;
+      --radius-xl: 18px;
+      --shadow-soft: 0 18px 35px rgba(0, 0, 0, 0.6);
+      --font-main: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-main);
+      background: radial-gradient(circle at top, #111827 0%, #020617 50%, #000 100%);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      padding: 24px;
+    }
+
+    .app {
+      max-width: 1250px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.4fr);
+      gap: 24px;
+    }
+
+    @media (max-width: 960px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      padding: 22px 24px 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: -60%;
+      background: radial-gradient(circle at top left, rgba(34, 197, 94, 0.14), transparent 55%);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+
+    .card > * {
+      position: relative;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(6, 95, 70, 0.55);
+      color: #a7f3d0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 8px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #9ca3af;
+      margin: 12px 0 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 2.1fr 1fr;
+      gap: 8px;
+    }
+
+    .field label {
+      color: var(--text-soft);
+    }
+
+    .field small {
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    .field input,
+    .field select {
+      background: #020617;
+      border-radius: 10px;
+      border: 1px solid #1f2937;
+      padding: 8px 10px;
+      color: var(--text-main);
+      font-size: 13px;
+      outline: none;
+      transition: border 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.4);
+      background: #020819;
+    }
+
+    .inline-select {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+    }
+
+    #calculateBtn {
+      margin-top: 8px;
+      width: 100%;
+      color: #022c22;
+      background: linear-gradient(135deg, #22c55e, #4ade80);
+      box-shadow: 0 13px 30px rgba(34, 197, 94, 0.45);
+    }
+
+    #calculateBtn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 36px rgba(34, 197, 94, 0.6);
+      filter: brightness(1.03);
+    }
+
+    #calculateBtn:active {
+      transform: translateY(0);
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.4);
+    }
+
+    .btn-secondary {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: #020617;
+      color: #e5e7eb;
+    }
+
+    .btn-secondary:hover {
+      filter: brightness(1.15);
+    }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .result-title {
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+
+    .line-type-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      background: rgba(37, 99, 235, 0.14);
+      color: #bfdbfe;
+      font-size: 11px;
+    }
+
+    .diameter-main {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .diameter-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .chip {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      background: rgba(15, 23, 42, 0.95);
+      color: #e5e7eb;
+    }
+
+    .metrics {
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid #111827;
+      padding: 10px 12px 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .metric-label {
+      color: var(--text-soft);
+      font-size: 11px;
+    }
+
+    .metric-value {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .steps {
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px dashed #1e293b;
+      padding: 10px 12px 13px;
+      font-size: 12px;
+    }
+
+    .steps-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .steps ul {
+      list-style: disc;
+      margin-left: 18px;
+      margin-top: 4px;
+      color: #d1d5db;
+    }
+
+    .error {
+      font-size: 12px;
+      color: var(--danger);
+      margin-top: 8px;
+    }
+
+    .note {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-soft);
+      line-height: 1.4;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px dashed #1f2937;
+      margin: 12px 0 10px;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- PANEL IZQUIERDO: ENTRADA Y CÁLCULO DE ΔP -->
+    <section class="card">
+      <div class="badge">
+        <span class="badge-dot"></span>
+        R404A · Dimensionamiento general
+      </div>
+      <h1>Herramienta de Tuberías para R404A</h1>
+      <p class="subtitle">
+        Calcula diámetros comerciales para líneas de succión o líquido a partir de
+        la capacidad del sistema, la longitud equivalente y la caída de presión
+        permitida. Sirve para cualquier ejercicio (cuartos fríos, vitrinas, etc.).
+      </p>
+
+      <div class="section-title">1. Datos principales del sistema</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Capacidad de refrigeración</label>
+          <div class="field-row">
+            <input id="capacityValue" type="number" min="0" step="0.01" value="3.35" />
+            <select id="capacityUnit">
+              <option value="TR">TR</option>
+              <option value="BTUh">BTU/h</option>
+            </select>
+          </div>
+          <small>Por ejemplo: 3.35 TR o 40,252.7 BTU/h para el segundo ejercicio.</small>
+        </div>
+
+        <div class="field">
+          <label>Longitud equivalente de la tubería (ft)</label>
+          <input id="lengthFt" type="number" min="0" step="0.1" value="86" />
+          <small>
+            Incluye tramos rectos + accesorios. Puedes sumar accesorios con longitud equivalente o usar un porcentaje.
+          </small>
+        </div>
+
+        <div class="field">
+          <label>Tipo de línea</label>
+          <select id="lineType">
+            <option value="suction">Succión (vapor de retorno)</option>
+            <option value="liquid">Línea de líquido</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Caída de presión total permitida</label>
+          <div class="field-row">
+            <input id="dpTotalValue" type="number" min="0" step="0.01" value="3.25" />
+            <select id="dpUnit">
+              <option value="psi">psi</option>
+              <option value="kPa">kPa</option>
+            </select>
+          </div>
+          <small>
+            Puedes calcularla con la tabla de saturación (ver sección 2) o ingresarla directo.
+          </small>
+        </div>
+
+        <button id="calculateBtn">
+          <span>➤</span>
+          Calcular diámetro comercial
+        </button>
+      </div>
+
+      <hr />
+
+      <div class="section-title">2. Ayuda para calcular ΔP con tabla de saturación</div>
+      <div class="form-grid">
+        <div class="field">
+          <label>Temperatura de evaporación T<sub>evap</sub> (°F)</label>
+          <input id="tevapSat" type="number" step="0.01" value="-7.56" />
+          <small>Por ejemplo, -7.56 °F en el segundo ejercicio.</small>
+        </div>
+
+        <div class="field">
+          <label>Salto de temperatura para caída admisible (°F)</label>
+          <input id="deltaTSat" type="number" step="0.1" value="2" />
+          <small>Normalmente 2 °F (T<sub>evap</sub> y T<sub>evap</sub> - 2 °F).</small>
+        </div>
+
+        <div class="field">
+          <label>Presión de saturación a T<sub>evap</sub> (psig)</label>
+          <input id="psat1" type="number" step="0.001" value="40.674" />
+          <small>La obtienes interpolando en la tabla de R404A.</small>
+        </div>
+
+        <div class="field">
+          <label>Presión de saturación a T<sub>evap</sub> − ΔT (psig)</label>
+          <input id="psat2" type="number" step="0.001" value="38.6415" />
+          <small>También de la tabla; sirve cualquier par de datos coherentes.</small>
+        </div>
+
+        <div class="field">
+          <label>Longitud equivalente usada (ft)</label>
+          <input id="lengthFtSat" type="number" step="0.1" value="86" />
+        </div>
+
+        <div class="field inline-select">
+          <button class="btn-secondary" id="calcDpFromSat">
+            Calcular ΔP total a partir de la tabla
+          </button>
+          <small id="satResultText">ΔP = —</small>
+        </div>
+
+        <button class="btn-secondary" id="applyDp">
+          Usar este valor como caída permitida en el cálculo principal
+        </button>
+      </div>
+
+      <p class="note">
+        Flujo de trabajo típico de tus ejercicios: ① Calculas T<sub>evap</sub> y T<sub>cond</sub>
+        a partir del cuarto, ambiente y DT. ② Interpolas presiones en la tabla de R404A. ③ Con
+        esos datos, aquí obtienes la caída de presión total admisible. ④ Esa ΔP se usa para
+        buscar un diámetro comercial que respete la pérdida de carga y la velocidad.
+      </p>
+    </section>
+
+    <!-- PANEL DERECHO: RESULTADOS -->
+    <section class="card">
+      <div class="result-header">
+        <div>
+          <div class="result-title">Resultado del dimensionamiento</div>
+          <div class="diameter-main" id="diameterMain">—</div>
+          <div class="diameter-sub" id="diameterSub">
+            Introduce los datos y pulsa “Calcular”.
+          </div>
+        </div>
+        <div class="line-type-pill" id="linePill">Tipo de línea: —</div>
+      </div>
+
+      <div class="chip-row">
+        <div class="chip" id="chipCapacity">Capacidad considerada: —</div>
+        <div class="chip" id="chipLength">Longitud equivalente: —</div>
+        <div class="chip" id="chipDp">Caída permitida: —</div>
+      </div>
+
+      <div class="metrics">
+        <div>
+          <div class="metric-label">Caudal másico estimado</div>
+          <div class="metric-value" id="massFlow">—</div>
+        </div>
+        <div>
+          <div class="metric-label">Velocidad del refrigerante</div>
+          <div class="metric-value" id="velocity">—</div>
+        </div>
+        <div>
+          <div class="metric-label">Caída de presión calculada</div>
+          <div class="metric-value" id="dpLine">—</div>
+        </div>
+        <div>
+          <div class="metric-label">Diámetro interno aproximado</div>
+          <div class="metric-value" id="diameterInternal">—</div>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="steps-title">Cómo se realizaron los cálculos</div>
+        <ul id="stepsList">
+          <li>Ingresa capacidad, longitud equivalente y caída de presión admisible.</li>
+          <li>Opcional: usa la sección 2 para obtener ΔP a partir de la tabla de saturación.</li>
+          <li>La herramienta prueba diámetros comerciales y selecciona el menor que cumple con ΔP y rango de velocidad.</li>
+        </ul>
+      </div>
+
+      <div class="error" id="errorMsg"></div>
+
+      <p class="note">
+        Esta herramienta no está limitada a un solo ejercicio: puedes usarla para el primer
+        ejemplo (2.74 TR, 67.5 ft, ΔP ≈ 4.09 psi) o para el segundo (3.35 TR, 86 ft, ΔP ≈ 1.62 psi/100 ft × L),
+        simplemente cambiando la capacidad, la longitud equivalente y la caída de presión permitida.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // Diámetros comerciales (diámetro interno aproximado en mm)
+    const commercialDiameters = [
+      { label: '3/8"',  id_mm: 8.1 },
+      { label: '1/2"',  id_mm: 10.7 },
+      { label: '5/8"',  id_mm: 13.5 },
+      { label: '3/4"',  id_mm: 16.2 },
+      { label: '7/8"',  id_mm: 19.3 },
+      { label: '1 1/8"', id_mm: 24.9 },
+      { label: '1 3/8"', id_mm: 30.2 },
+      { label: '1 5/8"', id_mm: 35.0 },
+      { label: '2 1/8"', id_mm: 46.0 }
+    ];
+
+    // Elementos del DOM
+    const capacityValueEl = document.getElementById('capacityValue');
+    const capacityUnitEl  = document.getElementById('capacityUnit');
+    const lengthFtEl      = document.getElementById('lengthFt');
+    const lineTypeEl      = document.getElementById('lineType');
+    const dpTotalValueEl  = document.getElementById('dpTotalValue');
+    const dpUnitEl        = document.getElementById('dpUnit');
+    const calculateBtn    = document.getElementById('calculateBtn');
+
+    const tevapSatEl   = document.getElementById('tevapSat');
+    const deltaTSatEl  = document.getElementById('deltaTSat');
+    const psat1El      = document.getElementById('psat1');
+    const psat2El      = document.getElementById('psat2');
+    const lengthFtSatEl= document.getElementById('lengthFtSat');
+    const calcDpFromSatBtn = document.getElementById('calcDpFromSat');
+    const satResultText = document.getElementById('satResultText');
+    const applyDpBtn    = document.getElementById('applyDp');
+
+    const diameterMain      = document.getElementById('diameterMain');
+    const diameterSub       = document.getElementById('diameterSub');
+    const linePill          = document.getElementById('linePill');
+    const chipCapacity      = document.getElementById('chipCapacity');
+    const chipLength        = document.getElementById('chipLength');
+    const chipDp            = document.getElementById('chipDp');
+    const massFlowEl        = document.getElementById('massFlow');
+    const velocityEl        = document.getElementById('velocity');
+    const dpLineEl          = document.getElementById('dpLine');
+    const diameterInternalEl= document.getElementById('diameterInternal');
+    const stepsList         = document.getElementById('stepsList');
+    const errorMsg          = document.getElementById('errorMsg');
+
+    function fmt(x, dec = 2) {
+      return Number(x).toFixed(dec);
+    }
+
+    function clearSteps() {
+      while (stepsList.firstChild) stepsList.removeChild(stepsList.firstChild);
+    }
+
+    function addStep(text) {
+      const li = document.createElement('li');
+      li.textContent = text;
+      stepsList.appendChild(li);
+    }
+
+    // Conversión ΔP a partir de la tabla de saturación
+    function calcDpFromSat() {
+      const psat1 = Number(psat1El.value); // psig
+      const psat2 = Number(psat2El.value); // psig
+      const Lft   = Number(lengthFtSatEl.value);
+
+      if (!psat1 || !psat2 || !Lft || Lft <= 0) {
+        satResultText.textContent = 'ΔP = datos incompletos';
+        return;
+      }
+
+      const dP100ft = Math.abs(psat1 - psat2);     // psi / 100 ft
+      const dPtotalPsi = dP100ft * (Lft / 100);    // psi
+      const dPtotalKPa = dPtotalPsi * 6.89476;
+
+      satResultText.textContent =
+        `ΔP ≈ ${fmt(dPtotalPsi,3)} psi  (${fmt(dPtotalKPa,2)} kPa)`;
+
+      // Guardamos en dataset para que el botón de "usar" lo pueda tomar
+      satResultText.dataset.dpPsi = dPtotalPsi;
+      satResultText.dataset.dpKPa = dPtotalKPa;
+    }
+
+    function applyDpToMain() {
+      const dpPsi = Number(satResultText.dataset.dpPsi || '0');
+      if (!dpPsi) return;
+      dpTotalValueEl.value = fmt(dpPsi,3);
+      dpUnitEl.value = 'psi';
+    }
+
+    // Cálculo principal de diámetro
+    function calculate() {
+      errorMsg.textContent = '';
+      clearSteps();
+
+      let cap = Number(capacityValueEl.value);
+      const capUnit = capacityUnitEl.value;
+      const Lft = Number(lengthFtEl.value);
+      let dpVal = Number(dpTotalValueEl.value);
+      const dpUnit = dpUnitEl.value;
+      const lineType = lineTypeEl.value;
+
+      if (!cap || !Lft || !dpVal || cap <= 0 || Lft <= 0 || dpVal <= 0) {
+        errorMsg.textContent = 'Ingresa valores positivos en capacidad, longitud y caída de presión.';
+        return;
+      }
+
+      // Convertir capacidad a TR
+      let TR;
+      if (capUnit === 'TR') {
+        TR = cap;
+      } else {
+        TR = cap / 12000.0; // BTU/h -> TR
+      }
+
+      // TR -> kW
+      const Q_kW = TR * 3.52;
+
+      // Caudal másico aproximado con h_fg ≈ 160 kJ/kg
+      const h_fg = 160; // kJ/kg
+      const m_dot = Q_kW / h_fg; // kg/s
+
+      // Convertir longitud a metros
+      const L_m = Lft * 0.3048;
+
+      // Convertir ΔP total a kPa
+      const dp_kPa_total = dpUnit === 'psi'
+        ? dpVal * 6.89476
+        : dpVal;
+      const dp_Pa_total  = dp_kPa_total * 1000;
+
+      let rho, mu, v_min, v_max, lineLabel;
+      if (lineType === 'suction') {
+        rho = 35;        // kg/m3 (vapor)
+        mu  = 1.5e-5;    // Pa·s
+        v_min = 4;
+        v_max = 12;
+        lineLabel = 'Succión (vapor de retorno)';
+      } else {
+        rho = 1100;      // kg/m3 (líquido)
+        mu  = 8e-4;
+        v_min = 0.5;
+        v_max = 2.0;
+        lineLabel = 'Línea de líquido';
+      }
+
+      chipCapacity.textContent =
+        `Capacidad: ${fmt(TR,2)} TR (${fmt(Q_kW,2)} kW)`;
+      chipLength.textContent =
+        `L equivalente: ${fmt(Lft,1)} ft (${fmt(L_m,1)} m)`;
+      chipDp.textContent =
+        `ΔP permitida: ${fmt(dp_kPa_total,2)} kPa (${fmt(dp_kPa_total/6.89476,2)} psi)`;
+      linePill.textContent = `Tipo de línea: ${lineLabel}`;
+
+      let selected = null;
+
+      for (const d of commercialDiameters) {
+        const D = d.id_mm / 1000; // m
+        const A = Math.PI * D * D / 4;
+
+        const v = m_dot / (rho * A); // m/s
+        const Re = (rho * v * D) / mu;
+
+        let f;
+        if (Re > 2300) {
+          f = 0.3164 / Math.pow(Re, 0.25);
+        } else if (Re > 0) {
+          f = 64 / Re;
+        } else {
+          f = 0;
+        }
+
+        const dp_Pa = f * (L_m / D) * (rho * v * v / 2);
+        const dp_kPa = dp_Pa / 1000;
+
+        if (dp_Pa <= dp_Pa_total && v >= v_min && v <= v_max) {
+          selected = {
+            label: d.label,
+            D_mm: d.id_mm,
+            v,
+            dp_kPa
+          };
+          break;
+        }
+      }
+
+      if (!selected) {
+        diameterMain.textContent = '—';
+        diameterSub.textContent =
+          'No se encontró un diámetro que cumpla simultáneamente ΔP y velocidad.';
+        massFlowEl.textContent   = '—';
+        velocityEl.textContent   = '—';
+        dpLineEl.textContent     = '—';
+        diameterInternalEl.textContent = '—';
+        errorMsg.textContent =
+          'Prueba incrementando la caída de presión permitida, revisando la longitud equivalente o usando longitudes por separado para cada tramo.';
+        addStep('La combinación actual de longitud, capacidad y ΔP es muy exigente para los diámetros listados.');
+        return;
+      }
+
+      diameterMain.textContent = selected.label;
+      diameterSub.textContent  = 'Diámetro comercial recomendado';
+      massFlowEl.textContent   = `${fmt(m_dot,3)} kg/s`;
+      velocityEl.textContent   = `${fmt(selected.v,2)} m/s`;
+      dpLineEl.textContent     = `${fmt(selected.dp_kPa,2)} kPa (${fmt(selected.dp_kPa/6.89476,2)} psi)`;
+      diameterInternalEl.textContent = `${fmt(selected.D_mm,1)} mm`;
+
+      clearSteps();
+      addStep(`La capacidad se convierte a potencia térmica: ${fmt(TR,2)} TR → ${fmt(Q_kW,2)} kW.`);
+      addStep(`El caudal másico se estima con h_fg ≈ 160 kJ/kg: ṁ = Q / h_fg ≈ ${fmt(m_dot,3)} kg/s.`);
+      addStep(`Se adoptan valores típicos de densidad y viscosidad para R404A en la línea seleccionada (ρ ≈ ${rho} kg/m³).`);
+      addStep('Para cada diámetro comercial se calcula el área interna, la velocidad v = ṁ / (ρ·A) y el número de Reynolds.');
+      addStep('Con el número de Reynolds se estima el factor de fricción (correlación de Blasius para flujo turbulento) y se aplica Darcy–Weisbach: ΔP = f·(L/D)·(ρ·v²/2).');
+      addStep(`Se elige el diámetro más pequeño cuya velocidad queda entre ${v_min} y ${v_max} m/s y cuya caída de presión ${fmt(selected.dp_kPa,2)} kPa no excede la permitida ${fmt(dp_kPa_total,2)} kPa.`);
+    }
+
+    calcDpFromSatBtn.addEventListener('click', calcDpFromSat);
+    applyDpBtn.addEventListener('click', applyDpToMain);
+    calculateBtn.addEventListener('click', calculate);
+
+    // Cálculo inicial con los valores por defecto (segundo ejercicio)
+    calcDpFromSat();
+    calculate();
+  </script>
+</body>
+</html>
